@@ -353,8 +353,6 @@ const addControls = (panel,) => {
     });
 
 
-
-
     const filterPaddedContainer = document.createElement('div');
     filterPaddedContainer.className = 'filterPaddedOptionList';
     const subOptionsSelect = advancedPanelRight.querySelector('.filter-body .multiselect.filter-select.filter-group-select');
