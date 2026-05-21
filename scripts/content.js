@@ -32,6 +32,41 @@ const svgdeleteicon = `<svg xmlns="http://www.w3.org/2000/svg" width="24px" heig
 
 const FAVORITES_STORAGE_KEY_BASE = 'favorites'
 
+const icons = Object.freeze({
+    AfflictionInitiator: 'AfflictionInitiator.webp',
+    BlightCore: 'BlightCore.webp',
+    CleansingFireAltar: 'CleansingFireAltar.webp',
+    Essence: 'Essence.webp',
+    ExpeditionEliteMonster: 'ExpeditionEliteMonster.webp',
+    LabyrinthGoldKey: 'LabyrinthGoldKey.webp',
+    QuestItem: 'QuestItem.webp',
+    RewardCurrency: 'RewardCurrency.webp',
+    RewardDivinationCards: 'RewardDivinationCards.webp',
+    RewardGems: 'RewardGems.webp',
+    RewardJewellery: 'RewardJewellery.webp',
+    RewardMaps: 'RewardMaps.webp',
+    RewardWeaponEnchants: 'RewardWeaponEnchants.webp',
+    RewardWeapons: 'RewardWeapons.webp',
+    Sanctum: 'Sanctum.webp',
+    Sentinel: 'Sentinel.webp',
+    TangleAltar: 'TangleAltar.webp',
+    UltimatumAltar: 'UltimatumAltar.webp',
+    VillageGambling: 'VillageGambling.webp',
+    VillageSmelting: 'VillageSmelting.webp',
+  });
+
+function getIconUrl(iconKey) {
+    const ICON_BASE_PATH = 'scripts/icons';
+
+    const filename = icons[iconKey];
+    if (!filename) return null;
+
+    const relPath = `${ICON_BASE_PATH}/${filename}`;
+    // In extension context (MV3), this returns a fully qualified URL.
+    if (typeof chrome !== 'undefined' && chrome?.runtime?.getURL) return chrome.runtime.getURL(relPath);
+    return relPath
+  }
+
 const getTradeStorageModifier = () => {
     // Пример: /trade2/search/... -> "2", /trade/search/... -> ""
     const path = window.location?.pathname || '';
@@ -264,15 +299,36 @@ const addControls = (panel,) => {
     savePopupAlert.appendChild(replaceButton);
 
 
-
     const savePopupField = savePopup.querySelector('.savePopupField');
+    const iconKeys =  Object.keys(icons)
+    
+    const iconOptionsHtml = [
+        `<button class="savePopupSelectItem" data-value=""></button>`,
+        ...iconKeys.map((key) => {
+            const src = getIconUrl(key)
+            return `<button class="savePopupSelectItem" data-value="${key}"><img src="${src}" alt="${key}" /></button>`
+        }),
+    ].join('');
+
+    const savePopupValue = document.createElement('button');
+    savePopupValue.className = 'savePopupSelectValue';
+
     savePopupField.innerHTML = `
-            <select name="savePopupSelect" id="savePopupSelect">
-                <option value="1" selected>Вариант 1</option>
-                <option value="2">Вариант 2</option>
-                <option value="3">Вариант 3</option>
-            </select>
-    `;
+    <div class="savePopupImage">
+        <button class="savePopupSelectItem" data-value=""><img src="" /></button>
+        <div name="savePopupSelect" id="savePopupSelect">
+            ${iconOptionsHtml}
+        </div>
+    </div>
+    `;  
+
+
+    savePopupValue.addEventListener('click', () => {
+        const select = document.querySelector('#savePopupSelect');
+        select.classList.add('active');
+    });
+
+
     savePopupField.append(savePopupInput, saveFavoritesButton);
 
     const savePopupContent = savePopup.querySelector('.savePopupContent');

@@ -35,7 +35,9 @@
     position: fixed;
     box-shadow: black 0px 20px 20px 20px;
 }
-
+#trade .search-bar .search-advanced-pane {
+    min-height: 100vh;
+}
 #trade .btn.search-btn.advancedSubmitBtn{
     margin: 22px auto 0;
     min-width: 90% !important;
@@ -44,16 +46,61 @@
     padding: 11px 8px;
     height: auto;
     font-size: 16px;
+    position: sticky;
+    top: 5rem;
 }
 
+
 .saveBtn{
+    border: 1px solid rgb(174, 174, 174);
     order: 4;
     padding-left: 40px;
 }
 
 
 .favoritesBtn{
-    order: 5
+    order: 5;
+    border: 1px solid rgb(174, 174, 174);
+}
+
+.savePopupField {
+    position: relative;
+    height: 34px;
+}
+
+#savePopupSelect {
+    display: none;
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: 192px;
+    height: fit-content;
+    max-width: 100%;
+    position: absolute;
+    top: 104%;
+    left: 0;
+    padding: 1rem;
+    border-radius: 6px;
+    border: 1px solid #aeaeae;
+    background-color: #000;
+    z-index: 10;
+}
+
+#savePopupSelect.active{
+    display: flex;
+}
+
+.savePopupSelectItem{
+    width: 34px;
+    height: 34px;
+}
+.savePopupSelectValue{
+   width: 34px;
+ height: 34px;
+}
+
+#savePopupSelect img {
+    width: auto;
+    height: 100%
 }
 
 #trade .btn.livesearch-btn{

@@ -1,7 +1,7 @@
 {
   "name": "BPT-Favorites",
   "description": "Extension for favorites and search",
-  "version": "1.3",
+  "version": "1.4",
   "manifest_version": 3,
   "content_scripts": [
     {
@@ -10,6 +10,16 @@
       ],
       "css": [
         "scripts/styles.css"
+      ],
+      "matches": [
+        "*://*.pathofexile.com/*"
+      ]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "scripts/icons/*.webp"
       ],
       "matches": [
         "*://*.pathofexile.com/*"
