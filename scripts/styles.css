@@ -68,7 +68,7 @@
     height: 34px;
 }
 
-#savePopupSelect {
+.savePopupValues {
     display: none;
     flex-direction: row;
     flex-wrap: wrap;
@@ -85,7 +85,7 @@
     z-index: 10;
 }
 
-#savePopupSelect.active{
+.savePopupValues.active{
     display: flex;
 }
 
@@ -98,7 +98,7 @@
  height: 34px;
 }
 
-#savePopupSelect img {
+.savePopupSelect img {
     width: auto;
     height: 100%
 }

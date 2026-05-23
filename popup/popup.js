@@ -7,6 +7,30 @@ const deleteicon =`<svg xmlns="http://www.w3.org/2000/svg" width="24px" height="
 <path d="M9.42546 10.2538C9.83762 10.2125 10.2052 10.5133 10.2464 10.9254L10.7464 15.9254C10.7876 16.3376 10.4869 16.7051 10.0747 16.7463C9.66256 16.7875 9.29503 16.4868 9.25381 16.0747L8.75381 11.0747C8.7126 10.6625 9.01331 10.295 9.42546 10.2538Z" fill="#fff"></path>
 <path d="M14.5747 10.2538C14.9869 10.295 15.2876 10.6625 15.2464 11.0747L14.7464 16.0747C14.7052 16.4868 14.3376 16.7875 13.9255 16.7463C13.5133 16.7051 13.2126 16.3376 13.2538 15.9254L13.7538 10.9254C13.795 10.5133 14.1626 10.2125 14.5747 10.2538Z" fill="#fff"></path>
 </svg>`
+
+const icons = Object.freeze({
+    AfflictionInitiator: 'AfflictionInitiator.webp',
+    BlightCore: 'BlightCore.webp',
+    CleansingFireAltar: 'CleansingFireAltar.webp',
+    Essence: 'Essence.webp',
+    ExpeditionEliteMonster: 'ExpeditionEliteMonster.webp',
+    LabyrinthGoldKey: 'LabyrinthGoldKey.webp',
+    QuestItem: 'QuestItem.webp',
+    RewardCurrency: 'RewardCurrency.webp',
+    RewardDivinationCards: 'RewardDivinationCards.webp',
+    RewardGems: 'RewardGems.webp',
+    RewardJewellery: 'RewardJewellery.webp',
+    RewardMaps: 'RewardMaps.webp',
+    RewardWeaponEnchants: 'RewardWeaponEnchants.webp',
+    RewardWeapons: 'RewardWeapons.webp',
+    Sanctum: 'Sanctum.webp',
+    Sentinel: 'Sentinel.webp',
+    TangleAltar: 'TangleAltar.webp',
+    UltimatumAltar: 'UltimatumAltar.webp',
+    VillageGambling: 'VillageGambling.webp',
+    VillageSmelting: 'VillageSmelting.webp',
+  });
+
 const createDeleteButton = (favorites, name, parent, key) => {
     const deleteButton = document.createElement('button');
     deleteButton.className = 'delete-button';
@@ -26,6 +50,18 @@ const setActivePoeSection = (section) => {
     }
 }
 
+function getIconUrl(iconKey) {
+    const ICON_BASE_PATH = 'scripts/icons';
+
+    const filename = icons[iconKey];
+    if (!filename) return '';
+
+    const relPath = `${ICON_BASE_PATH}/${filename}`;
+    // In extension context (MV3), this returns a fully qualified URL.
+    if (typeof chrome !== 'undefined' && chrome?.runtime?.getURL) return chrome.runtime.getURL(relPath);
+    return relPath
+  }
+
 const getFavorites = async (key = FAVORITES_STORAGE_KEY) => {
     if(chrome?.storage?.local){
         const favoritesExtensionStorage = await chrome.storage.local.get(key)
@@ -39,7 +75,7 @@ const getFavorites = async (key = FAVORITES_STORAGE_KEY) => {
             const favoriteItem = document.createElement('div');
             const deleteButton = createDeleteButton(favorites, favorite.name, favoriteItem, key);
             favoriteItem.className = 'favorite-item';
-            favoriteItem.innerHTML = `<a target="_blank" href="${favorite.link}">${favorite.name}</a>`;
+            favoriteItem.innerHTML = `<a target="_blank" href="${favorite.link}"><img class="favoriteItemIcon" src="${getIconUrl(favorite.image)}" />${favorite.name}</a>`;
             favoriteItem.appendChild(deleteButton);
             favoritesList.appendChild(favoriteItem);
         });

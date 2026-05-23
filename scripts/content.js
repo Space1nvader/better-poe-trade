@@ -30,6 +30,91 @@ const svgdeleteicon = `<svg xmlns="http://www.w3.org/2000/svg" width="24px" heig
 <path d="M14.5747 10.2538C14.9869 10.295 15.2876 10.6625 15.2464 11.0747L14.7464 16.0747C14.7052 16.4868 14.3376 16.7875 13.9255 16.7463C13.5133 16.7051 13.2126 16.3376 13.2538 15.9254L13.7538 10.9254C13.795 10.5133 14.1626 10.2125 14.5747 10.2538Z"fill="#fff"/>
 </svg>` 
 
+const locale = document.documentElement.lang || 'EN';
+
+
+const COLORS_MAP = {
+    RED: '#a33535',
+    GREEN: '#28c946',
+    BLUE: '#4a4ae6',
+    YELLOW: '#a88436',
+    GOLD: 'gold',
+    SILVER: 'silver',
+}
+const languageBook = {
+    'ru-RU': {
+        evasion: 'уклонение',
+        armour: 'броня',
+        strength: 'сила',
+        dexterity: 'ловкость',
+        intelligence: 'интеллект',
+        es: 'энергетический щит',
+        spirit: 'дух',
+        includes: 'включает',
+        corrupted: 'оскверненный',
+        fractured: 'расколотый',
+        sanctified: 'освящено',
+        desecrated: 'очернено',
+        mirrored: 'отзеркаленный',
+        saved: 'сохранено',
+        edit: 'редактировать',
+        search: 'поиск',
+        delete: 'удалить',
+        saveTooltip: 'сохранить фильтр',
+        existAlert: 'такое имя уже существует, заменяю его?',
+        filterNamePlaceholder: 'название фильтра',
+        favoriteFilters:'избранные фильтры',
+        openInNewTabTooltip: 'что бы открыть в новой вкладке, кликай на ссылку с зажатым ctrl(или cmd)'
+    },
+    'de-DE': {
+        evasion: 'evasion',
+        armour: 'armour',
+        strength: 'strength',
+        includes: 'includes',       
+        intelligence: 'intelligence',
+        spirit: 'spirit',
+        es: 'energy shield',
+        corrupted: 'corrupted',
+        desecrated: 'desecrated',
+        fractured: 'fractured',
+        sanctified: 'sanctified',
+        mirrored: 'mirrored',
+        saved: 'saved',
+        edit: 'edit',
+        search: 'search',
+        delete: 'delete',
+        saveTooltip: 'save filter',
+        existAlert: 'filter already exists, replacing it?',
+        filterNamePlaceholder: 'filter name',
+        favoriteFilters: 'favorite filters',
+        openInNewTabTooltip: 'to open in a new tab, click on the link with ctrl(or cmd) pressed'
+    },
+    en: {
+        evasion: 'evasion',
+        armour: 'armour',
+        strength: 'strength',
+        includes: 'includes',
+        dexterity: 'dexterity',
+        intelligence: 'intelligence',
+        es: 'energy shield',
+        corrupted: 'corrupted', 
+        spirit: 'spirit',
+        desecrated: 'desecrated',
+        fractured: 'fractured',
+        sanctified: 'sanctified',
+        mirrored: 'mirrored',
+        saved: 'saved',
+        edit: 'edit',
+        search: 'search',
+        delete: 'delete',
+        saveTooltip: 'save filter',
+        existAlert: 'filter already exists, replacing it?',
+        filterNamePlaceholder: 'filter name',
+        favoriteFilters: 'favorite filters',
+        openInNewTabTooltip: 'to open in a new tab, click on the link with ctrl(or cmd) pressed'
+    }
+}
+
 const FAVORITES_STORAGE_KEY_BASE = 'favorites'
 
 const icons = Object.freeze({
@@ -58,14 +143,17 @@ const icons = Object.freeze({
 function getIconUrl(iconKey) {
     const ICON_BASE_PATH = 'scripts/icons';
 
+
     const filename = icons[iconKey];
-    if (!filename) return null;
+    if (!filename) return '';
 
     const relPath = `${ICON_BASE_PATH}/${filename}`;
     // In extension context (MV3), this returns a fully qualified URL.
     if (typeof chrome !== 'undefined' && chrome?.runtime?.getURL) return chrome.runtime.getURL(relPath);
     return relPath
   }
+
+
 
 const getTradeStorageModifier = () => {
     // Пример: /trade2/search/... -> "2", /trade/search/... -> ""
@@ -98,24 +186,43 @@ const getFavorites = async () => {
 
 const addFavorite = async (value) => {
     const favorites = await getFavorites()
-    favorites.push(value)
+    const targetFavorites = favorites.filter(item => item.name !== value.name)
+    targetFavorites.push(value)
 
-    window.localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(favorites));
+    window.localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(targetFavorites));
     if(chrome?.storage?.local){
-        chrome.storage.local.set({[FAVORITES_STORAGE_KEY]: favorites})
+        chrome.storage.local.set({[FAVORITES_STORAGE_KEY]: targetFavorites})
     }
 }
 
+const deleteFavoriteHandler= async (parent) => {
+    const favorites = await getFavorites()
+  
+    const newFavorites = favorites.filter(favorite => favorite.name !== item.name)
+
+    window.localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(newFavorites));
+    if(chrome?.storage?.local){
+        const favoritesExtensionStorage = await chrome.storage.local.get(FAVORITES_STORAGE_KEY)
+        if(favoritesExtensionStorage[FAVORITES_STORAGE_KEY]?.length){
+            chrome.storage.local.set({[FAVORITES_STORAGE_KEY]: newFavorites})
+        }
+    }
+    parent.remove();
+}
+
 // ПРоверка на существование поиска в избранном
-const saveFavoriteSearch = async (name) => {
+const isExistFavoriteValue = async (name) => {
         const favorites = await getFavorites()
 
         const targetName = name.trim();
-        const isExist = favorites.length && favorites.some((item) => item.name.toLowerCase() === targetName.toLowerCase());
+        
+        const isExist = favorites.length && favorites.some((item) => {
+            return item.name.toLowerCase() === targetName.toLowerCase()
+        })
+
         if(isExist){
             return 0
         } else {
-            addFavorite({name, link: window.location.href})
            return 1
         }
 
@@ -124,27 +231,13 @@ const saveFavoriteSearch = async (name) => {
 const createFavoriteItem = (item) => {
     const deleteFavoriteItem = document.createElement('button');
 
-    const deleteFavoriteHandler= async (parent) => {
-        const favorites = await getFavorites()
-      
-        const newFavorites = favorites.filter(favorite => favorite.name !== item.name)
-
-        window.localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(newFavorites));
-        if(chrome?.storage?.local){
-            const favoritesExtensionStorage = await chrome.storage.local.get(FAVORITES_STORAGE_KEY)
-            if(favoritesExtensionStorage[FAVORITES_STORAGE_KEY]?.length){
-                chrome.storage.local.set({[FAVORITES_STORAGE_KEY]: newFavorites})
-            }
-        }
-        parent.remove();
-    }
 
     const editFavoriteHandler = () => {
         console.log('редактировать');
     }
 
     deleteFavoriteItem.className = 'favoriteItemAction';
-    deleteFavoriteItem.title = 'удалить';
+    deleteFavoriteItem.title = languageBook[locale].delete;
     deleteFavoriteItem.innerHTML = svgdeleteicon;
     deleteFavoriteItem.addEventListener('click', (event) => {
         deleteFavoriteHandler(event.target.closest('.favoriteItem'))
@@ -153,18 +246,19 @@ const createFavoriteItem = (item) => {
     // КНОПКА РЕДАКТИРОВАНИЯ ФИЛЬТРА
     const editFavoriteItem = document.createElement('button');
     editFavoriteItem.className = 'favoriteItemAction';
-    editFavoriteItem.title = 'редактировать';
+    editFavoriteItem.title = languageBook[locale].edit;
     editFavoriteItem.innerHTML = svgpencilicon;
     editFavoriteItem.addEventListener('click', (event) => {
         editFavoriteHandler()
     });
 
+    const imageSrc = getIconUrl(item?.image)
     // САМ ЭЛЕМЕНТ ФИЛЬТРа
     const favoriteItem = document.createElement('div');
     favoriteItem.className = 'favoriteItem';
     favoriteItem.innerHTML = `
       <a href="${item.link}" class="favoriteItemLink">
-        <span class="favoriteItemIcon">${item?.icon || 'i'}</span>
+        <img class="favoriteItemIcon" src="${imageSrc}" />
         ${item.name}
       </a>
         <div class="favoriteItemActions"></div>`;
@@ -187,10 +281,10 @@ const addControls = (panel,) => {
     favoritesListModal.innerHTML = `
         <div class="favoritesListModalWrap">
             <div class="favoritesListContent">
-                <h3 class="favoritesListTitle">Избранные фильтры</h3>
+                <h3 class="favoritesListTitle">${languageBook[locale].favoriteFilters}</h3>
                 <div class="favoritesListItems"></div>
             </div>
-            <div class="favoritesInfoText">Что бы открыть в новой вкладке, кликай на ссылку с зажатым ctrl(или cmd)</div>
+            <div class="favoritesInfoText">${languageBook[locale].openInNewTabTooltip}</div>
         </div>
     `;
 
@@ -215,7 +309,6 @@ const addControls = (panel,) => {
     });
 
    
-
     const openFavoriteModal = async () => {
         const favorites = await getFavorites()
 
@@ -237,7 +330,7 @@ const addControls = (panel,) => {
     savePopup.className = 'savePopupOverlay';
     savePopup.innerHTML = `
     <div class="savePopupContent">
-        <h3>Сохранить фильтр</h3>
+        <h3>${languageBook[locale].saveTooltip}</h3>
         <div class="savePopupField"></div>
     </div>
     `;
@@ -247,13 +340,13 @@ const addControls = (panel,) => {
     const saveFavoritesButton = document.createElement('button');
     saveFavoritesButton.className = 'savePopupBtn';
     saveFavoritesButton.disabled = true;
-    saveFavoritesButton.textContent = 'Сохранить';
+    saveFavoritesButton.textContent = languageBook[locale].save;
 
     
     // ИНПУТ ДЛЯ НАЗВАНИЯ ФИЛЬТРА
     const savePopupInput = document.createElement('input');
     savePopupInput.className = 'savePopupInput';
-    savePopupInput.placeholder = 'Название поиска';
+    savePopupInput.placeholder = languageBook[locale].filterNamePlaceholder;
     savePopupInput.type = 'text';
     savePopupInput.addEventListener('input', (event) => {
         if(event.target.value){
@@ -263,11 +356,23 @@ const addControls = (panel,) => {
         }
     });
 
-    saveFavoritesButton.addEventListener('click', async () => {
-        const result =  saveFavoriteSearch(savePopupInput.value);
+    // АЛЕРТ ЕСЛИ ПОИСК УЖЕ СУЩЕСТВУЕТ
+    const savePopupAlert = document.createElement('div');
+    savePopupAlert.className = 'savePopupAlert';
+    savePopupAlert.innerHTML = languageBook[locale].existAlert;
 
+
+    // ТРИГЕР СЕЛЕКТА В КОТОРОМ ХРАНИТСЯ ЗНАЧЕНИЕ ИЗОБРАЖЕНИЯ
+    const trigger = document.createElement('button');
+    trigger.innerHTML = `<img src="" />`;
+    trigger.className = 'savePopupSelectValue';
+    trigger.setAttribute('data-value', '');
+
+    saveFavoritesButton.addEventListener('click', async () => {
+        const imageValue = trigger.getAttribute('data-value');
+        const result =  await isExistFavoriteValue(savePopupInput.value);
         if(result){
-            console.log('сохранено')
+            addFavorite({name: savePopupInput.value, link: window.location.href, image: imageValue})
             removePopup()
         } else {
             savePopupAlert.style.display = 'block';
@@ -275,15 +380,14 @@ const addControls = (panel,) => {
 
     });
 
-    // АЛЕРТ ЕСЛИ ПОИСК УЖЕ СУЩЕСТВУЕТ
-    const savePopupAlert = document.createElement('div');
-    savePopupAlert.className = 'savePopupAlert';
-    savePopupAlert.innerHTML = `<span>такое имя уже существует, заменяю его? </span>`;
     
     // ФУНКЦИЯ ЗАКРЫТИЯ ПОПАПА
     const removePopup = () => {
         savePopupInput.value = '';
+        trigger.setAttribute('data-value', '');
+        trigger.innerHTML = `<img src="" />`;
         savePopup.style.display = 'none';
+        savePopupAlert.style.display = 'none';
     }
 
     // КНОПКА ЗАМЕНЫ ПОИСКА
@@ -292,7 +396,8 @@ const addControls = (panel,) => {
     replaceButton.textContent = 'Заменить';
     replaceButton.addEventListener('click', () => {
         const targetName = savePopupInput.value.trim();
-        addFavorite({name: targetName, link: window.location.href})
+        const targetImage = trigger.getAttribute('data-value');
+        addFavorite({name: targetName, link: window.location.href, image: targetImage})
         removePopup()
     });
 
@@ -300,48 +405,72 @@ const addControls = (panel,) => {
 
 
     const savePopupField = savePopup.querySelector('.savePopupField');
-    const iconKeys =  Object.keys(icons)
+    const iconKeys =  ['', ...Object.keys(icons)]
     
-    const iconOptionsHtml = [
-        `<button class="savePopupSelectItem" data-value=""></button>`,
-        ...iconKeys.map((key) => {
-            const src = getIconUrl(key)
-            return `<button class="savePopupSelectItem" data-value="${key}"><img src="${src}" alt="${key}" /></button>`
-        }),
-    ].join('');
 
-    const savePopupValue = document.createElement('button');
-    savePopupValue.className = 'savePopupSelectValue';
+    const values = document.createElement('div');
+    values.className = 'savePopupValues';
 
-    savePopupField.innerHTML = `
-    <div class="savePopupImage">
-        <button class="savePopupSelectItem" data-value=""><img src="" /></button>
-        <div name="savePopupSelect" id="savePopupSelect">
-            ${iconOptionsHtml}
-        </div>
-    </div>
-    `;  
+    // КНОПКА ВЫБОРА ИЗОБРАЖЕНИЯ, в ней будет значение хранится текущего выбора 
+    const savePopupImagValue = document.createElement('button');
+    savePopupImagValue.className = 'savePopupSelectValue';
+    savePopupImagValue.innerHTML = `<img src="" />`;
 
 
-    savePopupValue.addEventListener('click', () => {
-        const select = document.querySelector('#savePopupSelect');
-        select.classList.add('active');
+    iconKeys.forEach((key) => {
+        const src = key ? getIconUrl(key) : '';
+        const savePopupSelectItem = document.createElement('button');
+        savePopupSelectItem.className = 'savePopupSelectItem';
+        savePopupSelectItem.innerHTML = `<img src="${src}" alt="${key}" />`;
+        savePopupSelectItem.setAttribute('data-value', key);
+
+        savePopupSelectItem.addEventListener('click', () => {
+
+ 
+            trigger.setAttribute('data-value', key);
+            trigger.innerHTML = `<img src="${src}" alt="${key}" />`;
+            values.classList.remove('active');
+        });
+
+        values.appendChild(savePopupSelectItem)
+    })
+
+    // ОТКРЫВАЕМ СЕЛЕКТ ПРИ СОХРАНЕНИИ ФИЛЬТРА
+    trigger.addEventListener('click', () => {
+        const targetSelect = document.querySelector('.savePopupValues');
+        if(targetSelect.classList.contains('active')){
+            targetSelect.classList.remove('active');
+        } else {
+            targetSelect.classList.add('active');
+        }
     });
 
+    const setupCloseOnClickOutside = (dropdown, boundary) => {
+        document.addEventListener('click', (event) => {
+            if (!dropdown.classList.contains('active')) return;
+            if (boundary.contains(event.target)) return;
+            dropdown.classList.remove('active');
+        });
+    };
+
+    const select = document.createElement('div');
+    select.className = 'savePopupSelect';
+    select.append(trigger);
+    select.append(values);
+    setupCloseOnClickOutside(values, select);
 
     savePopupField.append(savePopupInput, saveFavoritesButton);
+    savePopupField.prepend(select);
 
     const savePopupContent = savePopup.querySelector('.savePopupContent');
     savePopupContent.append(savePopupAlert);
 
-    
+    //закрываем сохранение при клике на оверлей
     savePopup.addEventListener('click', (event) => {
         if(event.target.classList.contains('savePopupOverlay')){
             removePopup()
         }
     });
-
-
 
 
     // КОНЕЦ ПОПАПА СОХРАНЕНИЯ ПОИСКА
@@ -378,7 +507,7 @@ const addControls = (panel,) => {
     saveButton.addEventListener('click', () => {
         savePopup.style.display = 'flex';
     });
-    saveButton.setAttribute('title', 'Сохранить фильтр');
+    saveButton.setAttribute('title', languageBook[locale].saveTooltip);
 
     controls.appendChild(saveButton);
 
@@ -386,7 +515,7 @@ const addControls = (panel,) => {
     const favoritesButton = document.createElement('button');
 
     favoritesButton.className = 'favoritesBtn';
-    favoritesButton.innerHTML = 'SAVED';
+    favoritesButton.innerHTML =  languageBook[locale].saved;
     favoritesButton.addEventListener('click', () => {
         openFavoriteModal();
     });
@@ -402,7 +531,7 @@ const addControls = (panel,) => {
 
     const advancedSubmitButton = document.createElement('button');
     advancedSubmitButton.className = 'advancedSubmitBtn btn search-btn';
-    advancedSubmitButton.innerHTML = 'Поиск'
+    advancedSubmitButton.innerHTML = languageBook[locale].search;
 
     advancedSubmitButton.addEventListener('click', () => {
         submitButton.click();
@@ -414,6 +543,8 @@ const addControls = (panel,) => {
     const subOptionsSelect = advancedPanelRight.querySelector('.filter-body .multiselect.filter-select.filter-group-select');
 
     subOptionsSelect.parentElement.style.display = 'none';
+    
+
     const subOptionsSelectContent = subOptionsSelect.querySelector('.multiselect__content-wrapper .multiselect__content');
 
 
@@ -448,8 +579,44 @@ const addControls = (panel,) => {
     advancedPanelRight.appendChild(advancedSubmitButton);
  
 }
-    
 
+
+const stylingPanel = (panelElement) => {
+    const overrides = {
+        [languageBook[locale].intelligence]: COLORS_MAP.BLUE,
+        [languageBook[locale].dexterity]: COLORS_MAP.GREEN,
+        [languageBook[locale].strength]: COLORS_MAP.RED,
+        [languageBook[locale].spirit]: COLORS_MAP.GOLD,
+        [languageBook[locale].evasion]: COLORS_MAP.GREEN,
+        [languageBook[locale].armour]: COLORS_MAP.RED,
+        [languageBook[locale].es]: COLORS_MAP.BLUE,
+        [languageBook[locale].corrupted]: COLORS_MAP.RED,
+        [languageBook[locale].desecrated]: COLORS_MAP.GREEN,
+        [languageBook[locale].fractured]: COLORS_MAP.YELLOW,
+        [languageBook[locale].sanctified]: COLORS_MAP.GOLD,
+        [languageBook[locale].mirrored]: COLORS_MAP.SILVER,
+
+    }
+    const content = panelElement.querySelector('.search-advanced-pane.blue');
+    const titleElements = content.querySelectorAll('.filter-title');
+
+    titleElements.forEach(titleElement => {
+        let titleText = titleElement.textContent.trim().toLowerCase();
+
+        if(titleText.includes(languageBook[locale].includes)){
+            titleText = titleText.split(languageBook[locale].includes)[0].trim()
+        }
+        if(overrides[titleText]){
+            titleElement.style.color = overrides[titleText];
+        }
+    });
+}
+
+    const initTrade = (panelElement) => {
+
+        addControls(panelElement)
+        stylingPanel(panelElement)
+    }
 
     const waitForElement = (selector, { intervalMs = 300, timeoutMs = 10_000 } = {}) =>
         new Promise((resolve) => {
@@ -467,5 +634,5 @@ const addControls = (panel,) => {
 
     (async () => {
         const panelElement = await waitForElement('.search-panel', { intervalMs: 300, timeoutMs: 10_000 });
-        if (panelElement) addControls(panelElement);
+        if (panelElement) initTrade(panelElement);
     })();   
