@@ -47,6 +47,7 @@ const languageBook = {
         armour: 'броня',
         strength: 'сила',
         dexterity: 'ловкость',
+        quality: 'качество',
         intelligence: 'интеллект',
         es: 'энергетический щит',
         spirit: 'дух',
@@ -57,6 +58,7 @@ const languageBook = {
         desecrated: 'очернено',
         mirrored: 'отзеркаленный',
         saved: 'сохранено',
+        saveButton: 'сохранить',
         edit: 'редактировать',
         search: 'поиск',
         delete: 'удалить',
@@ -70,6 +72,7 @@ const languageBook = {
         evasion: 'evasion',
         armour: 'armour',
         strength: 'strength',
+        quality: 'quality',
         includes: 'includes',       
         intelligence: 'intelligence',
         spirit: 'spirit',
@@ -80,6 +83,7 @@ const languageBook = {
         sanctified: 'sanctified',
         mirrored: 'mirrored',
         saved: 'saved',
+        saveButton: 'save',
         edit: 'edit',
         search: 'search',
         delete: 'delete',
@@ -95,6 +99,7 @@ const languageBook = {
         strength: 'strength',
         includes: 'includes',
         dexterity: 'dexterity',
+        quality: 'quality',
         intelligence: 'intelligence',
         es: 'energy shield',
         corrupted: 'corrupted', 
@@ -104,6 +109,7 @@ const languageBook = {
         sanctified: 'sanctified',
         mirrored: 'mirrored',
         saved: 'saved',
+        saveButton: 'save',
         edit: 'edit',
         search: 'search',
         delete: 'delete',
@@ -340,7 +346,7 @@ const addControls = (panel,) => {
     const saveFavoritesButton = document.createElement('button');
     saveFavoritesButton.className = 'savePopupBtn';
     saveFavoritesButton.disabled = true;
-    saveFavoritesButton.textContent = languageBook[locale].save;
+    saveFavoritesButton.textContent = languageBook[locale].saveButton;
 
     
     // ИНПУТ ДЛЯ НАЗВАНИЯ ФИЛЬТРА
@@ -593,6 +599,7 @@ const stylingPanel = (panelElement) => {
         [languageBook[locale].corrupted]: COLORS_MAP.RED,
         [languageBook[locale].desecrated]: COLORS_MAP.GREEN,
         [languageBook[locale].fractured]: COLORS_MAP.YELLOW,
+        [languageBook[locale].quality]: COLORS_MAP.BLUE,
         [languageBook[locale].sanctified]: COLORS_MAP.GOLD,
         [languageBook[locale].mirrored]: COLORS_MAP.SILVER,
 
