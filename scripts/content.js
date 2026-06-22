@@ -159,7 +159,16 @@ function getIconUrl(iconKey) {
     return relPath
   }
 
+let generateIdCounter = 0;
 
+const generateId = (prefix = 'bpt') => {
+    generateIdCounter += 1;
+    const unique = typeof crypto?.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
+
+    return prefix ? `${prefix}-${unique}-${generateIdCounter.toString(36)}` : `${unique}-${generateIdCounter.toString(36)}`;
+};
 
 const getTradeStorageModifier = () => {
     // Пример: /trade2/search/... -> "2", /trade/search/... -> ""
@@ -281,7 +290,7 @@ const createFavoriteItem = (item) => {
 const addControls = (panel,) => {    
 
     const favoritesListModal = document.createElement('div');
-
+console.log(languageBook[locale].favoriteFilters)
 
     favoritesListModal.className = 'favoritesListModal';
     favoritesListModal.innerHTML = `
@@ -619,8 +628,192 @@ const stylingPanel = (panelElement) => {
     });
 }
 
-    const initTrade = (panelElement) => {
+// ТУТ ФУНКЦИИ ДЛЯ РАБОТЫ С НАЙДЕНЫМИ ПРЕДМЕТАМИ В ФИДЕ
 
+
+const parseModFromText = (text) => {
+    const source = text?.trim();
+    if (!source) return null;
+
+    const numbers = source.match(/\d+/g) ?? [];
+    return {
+        name: source.replace(/\d+/g, '#'),
+        value: numbers.join('-'),
+    };
+};
+
+let isResultsModClickBound = false;
+
+const getModNameType = (target) => {
+    const name = target.textContent.trim().split(/ (.+)/)[1] || '';
+
+    const typeElement = target.querySelector('.mutate-type');
+
+    if(typeElement){
+        const typeClass = typeElement.classList.value.split(' ')[1]
+        if(typeClass){
+            const classArray = typeClass.split('-')
+
+            return {name, type: classArray[classArray.length - 1]}
+        }
+    }
+    return { name, type: '' }
+}
+
+const extendSearchPanel = (panelElement) => {   
+
+    const addModifierToFilter = (mod) => {
+
+        const id =  generateId('filter')
+        const filter = panelElement.querySelector('.multiselect.filter-select.filter-select-mutate');
+        const existFilters = panelElement.querySelectorAll("div.search-advanced-pane.brown > div:nth-child(1) > div.filter-group-body > div.filter.full-span")
+       
+
+        
+        const isExist = existFilters.length && [...existFilters].some((filter) => {
+            const { type, name } = getModNameType(filter)
+
+            return type === mod.type && name === mod.name
+        })
+
+        if(isExist){
+            return;
+        }
+        
+        let options = filter?.querySelectorAll('ul.multiselect__content li');
+
+        if (!options?.length) return;
+
+        for (const option of options) {
+
+            const { name = '' } = getModNameType(option)
+
+            if (name === mod.name) {
+                option.querySelector('span[data-select]')?.click();
+                break;
+            }
+        }
+
+
+
+        setTimeout(() => {
+            const targetFilters = panelElement.querySelectorAll("div.search-advanced-pane.brown > div:nth-child(1) > div.filter-group-body > div.filter.full-span")
+
+            if(!targetFilters.length){
+               return;
+            }
+
+            const targetFilter = [...targetFilters].find(filter => {
+   
+                const { name = '' } = getModNameType(filter)
+ 
+                return  name === mod.name
+            })
+
+   
+            if(!targetFilter) {
+                return 
+            }
+
+            const trigger = targetFilter.querySelector('.filter-title.filter-title-clickable')
+
+ 
+            if(!trigger) return;
+
+            trigger.click()
+
+            setTimeout(() => {
+                const targetOptions = targetFilter.querySelectorAll('ul.multiselect__content li');
+
+                for (const option of targetOptions) {
+                    const { type, name } = getModNameType(option)
+      
+                    if(type === mod.type && name === mod.name){
+                        const currentOption =  option.querySelector('span[data-select]')
+
+                        if(currentOption){
+                            currentOption.closest('.filter-body')?.setAttribute('data-filter-id', id)
+                            currentOption.click()
+                        }
+                   
+                        break;
+                    }
+                }
+            })
+
+        })
+        
+    }
+
+    const resultset = document.querySelector('.results');
+
+    const getModFromElement = (modEl) => {
+        const spanValue = modEl?.querySelector('span.lc.s');
+        if (!spanValue) return null;
+
+        const type = spanValue.getAttribute('data-field')?.split('.')[1] || 'implicit';
+        const mod = parseModFromText(spanValue.textContent);
+        if (!mod?.name) return null;
+
+        return { ...mod, type };
+    };
+
+    const addModButton = document.createElement('button');
+    addModButton.type = 'button';
+    addModButton.className = 'addModButton';
+    addModButton.textContent = '+';
+
+    const handleAddModButtonPress = (event) => {
+        const btn = event.target.closest('.addModButton');
+        if (!btn || !resultset?.contains(btn)) return;
+
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation();
+
+        const mod = getModFromElement(btn.closest('.item-mod'));
+        if (mod) addModifierToFilter(mod);
+    };
+
+    if (resultset && !isResultsModClickBound) {
+        isResultsModClickBound = true;
+
+        resultset.addEventListener('pointerdown', handleAddModButtonPress, true);
+
+        let hoveredModEl = null;
+
+        resultset.addEventListener('mouseover', (event) => {
+            const modEl = event.target.closest('.item-mod');
+            if (!modEl || modEl === hoveredModEl) return;
+
+            hoveredModEl = modEl;
+            modEl.appendChild(addModButton);
+        });
+
+        resultset.addEventListener('mouseout', (event) => {
+            if (!hoveredModEl) return;
+
+            const fromMod = event.target.closest('.item-mod');
+            if (!fromMod || fromMod !== hoveredModEl) return;
+
+            const related = event.relatedTarget;
+            if (related && hoveredModEl.contains(related)) return;
+
+            addModButton.remove();
+            hoveredModEl = null;
+        });
+
+        resultset.addEventListener('mouseleave', (event) => {
+            if (!resultset.contains(event.relatedTarget)) {
+                addModButton.remove();
+                hoveredModEl = null;
+            }
+        });
+    }
+}
+
+    const initTrade = (panelElement) => {
+        extendSearchPanel(panelElement)
         addControls(panelElement)
         stylingPanel(panelElement)
     }

@@ -307,3 +307,30 @@
         right: calc(50vw - 1520px / 2);
     }
 }
+
+#trade .item-mod {
+    position: relative;
+}
+
+#trade .addModButton {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10000;
+    pointer-events: auto;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    line-height: 20px;
+    font-size: 16px;
+    cursor: pointer;
+    color: #fff;
+    background: rgba(29, 139, 53, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 3px;
+}
+
+#trade .addModButton:hover {
+    background: rgba(29, 139, 53, 1);
+}
