@@ -6,6 +6,7 @@
   "content_scripts": [
     {
       "js": [
+        "scripts/shared.js",
         "scripts/content.js"
       ],
       "css": [

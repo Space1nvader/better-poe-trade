@@ -36,7 +36,7 @@
     box-shadow: black 0px 20px 20px 20px;
 }
 #trade .search-bar .search-advanced-pane {
-    min-height: 100vh;
+    min-height: 100vh !important
 }
 #trade .btn.search-btn.advancedSubmitBtn{
     margin: 22px auto 0;
@@ -101,6 +101,15 @@
 .savePopupSelect img {
     width: auto;
     height: 100%
+}
+
+#trade .controls .toggle-search-btn {
+    padding: 0 16px;
+}
+
+#trade .controls .toggle-search-btn>.chevron {
+margin-left: 8px;
+
 }
 
 #trade .btn.livesearch-btn{
