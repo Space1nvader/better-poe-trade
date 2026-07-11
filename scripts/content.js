@@ -322,7 +322,7 @@ const addControls = (panel,) => {
 
     controls.appendChild(saveButton);
 
-    //кнопка избранного на паалени
+    //кнопка избранного на панели
     const favoritesButton = document.createElement('button');
 
     favoritesButton.className = 'favoritesBtn';
@@ -336,9 +336,15 @@ const addControls = (panel,) => {
     boxShadowElement.className = 'boxShadow';
     controls.appendChild(favoritesButton);
     document.body.appendChild(boxShadowElement);
+ 
+}
 
 
-    const advancedPanelRight = document.querySelector('.search-panel .search-advanced-pane.brown');
+// МОДАЛКА ФИЛЬТРОВ
+const customizingRightPanelFilters = (panelElement) => {
+    
+    // ПРАВАЯ СТОРОНА ФИЛЬТРОВ
+    const advancedPanelRight = panelElement.querySelector('.search-panel .search-advanced-pane.brown');
 
     const advancedSubmitButton = document.createElement('button');
     advancedSubmitButton.className = 'advancedSubmitBtn btn search-btn';
@@ -388,12 +394,14 @@ const addControls = (panel,) => {
     advancedPanelRight.appendChild(filterPaddedContainer);
 
     advancedPanelRight.appendChild(advancedSubmitButton);
- 
+
+
 }
 
 
-const stylingPanel = (panelElement) => {
+const customizingLeftPanelFilters = (panelElement) => {
     const overrides = {
+        [languageBook[locale].itemLevel]: COLORS_MAP.GREEN,
         [languageBook[locale].intelligence]: COLORS_MAP.BLUE,
         [languageBook[locale].dexterity]: COLORS_MAP.GREEN,
         [languageBook[locale].strength]: COLORS_MAP.RED,
@@ -406,6 +414,8 @@ const stylingPanel = (panelElement) => {
         [languageBook[locale].augmentableSockets]: COLORS_MAP.LIGHT_BLUE,
         [languageBook[locale].desecrated]: COLORS_MAP.GREEN,
         [languageBook[locale].fractured]: COLORS_MAP.YELLOW,
+        [languageBook[locale].fracturedItem]: COLORS_MAP.YELLOW,
+        [languageBook[locale].foulborn]: COLORS_MAP.PURPLE,
         [languageBook[locale].quality]: COLORS_MAP.BLUE,
         [languageBook[locale].sanctified]: COLORS_MAP.GOLD,
         [languageBook[locale].mirrored]: COLORS_MAP.SILVER,
@@ -424,11 +434,58 @@ const stylingPanel = (panelElement) => {
             titleElement.style.color = overrides[titleText];
         }
     });
+
+    const buyoutFilter = Array.from(titleElements).find(titleElement => titleElement.textContent.trim().toLowerCase().includes(languageBook[locale].buyout));
+    if(buyoutFilter){
+        const buyoutParent = buyoutFilter.parentElement.parentElement
+        buyoutParent.classList.add('buyoutFilter')
+        const buyoutShortCuts = document.createElement('div');
+        buyoutShortCuts.className = 'buyoutShortCuts';
+
+        const buyoutOptions = [
+            {name: 'Default', value: languageBook[locale].chaosOrbEquivalent},
+            {name: 'Divine', value: languageBook[locale].divineOrb},
+            {name: 'Exalted', value: languageBook[locale].exaltedOrb},
+            {name: 'Chaos', value: languageBook[locale].chaosOrb},
+        ]
+
+        const onBuyoutOptionClick = (button, value) => {
+        
+            const targetOptions = buyoutParent.querySelectorAll('ul.multiselect__content li');
+
+
+            for (const option of targetOptions) {
+
+                const optionName = option.textContent.trim().toLowerCase();
+                    if(value === optionName){
+                        const currentOption = option.querySelector('span[data-select]')
+
+                        if(currentOption){
+                            currentOption.click()
+                        }
+                
+                        break;
+                    }
+                }
+            }
+
+        buyoutOptions.forEach ((button) => {
+            const { name, value } = button;
+            const buyoutShortCut = document.createElement('button');
+            buyoutShortCut.className = 'buyoutOption';
+            buyoutShortCut.textContent = name;
+            buyoutShortCut.addEventListener('click', () => {
+                onBuyoutOptionClick(buyoutShortCut, value);
+            });
+
+            buyoutShortCuts.appendChild(buyoutShortCut);
+        });
+
+        buyoutFilter.after(buyoutShortCuts);
+    }
 }
 
 // ТУТ ФУНКЦИИ ДЛЯ РАБОТЫ С НАЙДЕНЫМИ ПРЕДМЕТАМИ В ФИДЕ
-
-
 const parseModFromText = (text) => {
     const source = text?.trim();
     if (!source) return null;
@@ -458,6 +515,7 @@ const getModNameType = (target) => {
     return { name, type: '' }
 }
 
+// Не получилось реализовать изза сжатого списка фильтров 
 const extendSearchPanel = (panelElement) => {   
 
     const addModifierToFilter = (mod) => {
@@ -613,7 +671,8 @@ const extendSearchPanel = (panelElement) => {
     const initTrade = (panelElement) => {
         // extendSearchPanel(panelElement)
         addControls(panelElement)
-        stylingPanel(panelElement)
+        customizingRightPanelFilters(panelElement)
+        customizingLeftPanelFilters(panelElement)
     }
 
     const waitForElement = (selector, { intervalMs = 300, timeoutMs = 10_000 } = {}) =>

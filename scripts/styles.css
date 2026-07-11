@@ -343,3 +343,40 @@ margin-left: 8px;
 #trade .addModButton:hover {
     background: rgba(29, 139, 53, 1);
 }
+
+#trade .buyoutFilter .filter-body {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+}
+#trade .buyoutFilter .filter-body > input{
+    width: 64px;
+}
+
+#trade .buyoutFilter .filter-title{ 
+    width: 240px !important;
+    max-width: 25%;
+} 
+#trade .buyoutFilter .multiselect.filter-select{
+    max-width: 300px;
+}
+
+#trade .buyoutShortCuts{
+    width: 100%;
+    padding-left: 40px;
+    background-color: #2d31364d;
+    display: flex;
+    justify-content: flex-end;
+}
+
+#trade .buyoutShortCuts .buyoutOption{
+    padding: 0 12px;
+    margin: 0 2px;
+    background-color: #1e2124;
+    color: #fff;
+}
+
+#trade .buyoutShortCuts .buyoutOption.active{
+    color: green;
+    border-color: green;
+}
