@@ -380,3 +380,17 @@ margin-left: 8px;
     color: green;
     border-color: green;
 }
+#trade .calculatorButton{ 
+    position: absolute;
+    bottom: 8px;
+    height: 34px;   
+    width: 34px;
+    right: 8px;
+    background: none;
+    border: none;
+}
+#trade .calculatorButton svg{
+    width: 100%;
+    height: 100%;
+    fill: #fff;
+}

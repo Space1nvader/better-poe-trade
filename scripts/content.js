@@ -300,16 +300,8 @@ const addControls = (panel,) => {
      */
     const controls = panel.querySelector('.controls');
     const center = controls.querySelector('.controls-center');
-    const input = center.querySelector('input.multiselect__input');
     const submitButton = controls.querySelector('.search-btn');
-    document.addEventListener('keyup', (event) => {
-        // 13 = enter
-        if(event.key === 13){
-            if(input.value.length ){
-                submitButton.click();
-            }
-        }
-    });
+    const input = panel.querySelector('input.multiselect__input');
 
     //кнопка сохранения на панели
     const saveButton = document.createElement('button');
@@ -402,6 +394,8 @@ const customizingRightPanelFilters = (panelElement) => {
 const customizingLeftPanelFilters = (panelElement) => {
     const overrides = {
         [languageBook[locale].itemLevel]: COLORS_MAP.GREEN,
+        [languageBook[locale].areaLevel]: COLORS_MAP.LIGHT_BLUE,
+        [languageBook[locale].intangibility]: COLORS_MAP.GREEN,
         [languageBook[locale].intelligence]: COLORS_MAP.BLUE,
         [languageBook[locale].dexterity]: COLORS_MAP.GREEN,
         [languageBook[locale].strength]: COLORS_MAP.RED,
@@ -515,161 +509,295 @@ const getModNameType = (target) => {
     return { name, type: '' }
 }
 
-// Не получилось реализовать изза сжатого списка фильтров 
 const extendSearchPanel = (panelElement) => {   
-
-    const addModifierToFilter = (mod) => {
-
-        const id =  generateId('filter')
-        const filter = panelElement.querySelector('.multiselect.filter-select.filter-select-mutate');
-        const existFilters = panelElement.querySelectorAll("div.search-advanced-pane.brown > div:nth-child(1) > div.filter-group-body > div.filter.full-span")
-       
-
+    
+    // const addModifierToFilter = (mod) => {
         
-        const isExist = existFilters.length && [...existFilters].some((filter) => {
-            const { type, name } = getModNameType(filter)
-
-            return type === mod.type && name === mod.name
-        })
-
-        if(isExist){
-            return;
-        }
+        //     const id =  generateId('filter')
+        //     const filter = panelElement.querySelector('.multiselect.filter-select.filter-select-mutate');
+        //     const existFilters = panelElement.querySelectorAll("div.search-advanced-pane.brown > div:nth-child(1) > div.filter-group-body > div.filter.full-span")
         
-        let options = filter?.querySelectorAll('ul.multiselect__content li');
-
-        if (!options?.length) return;
-
-        for (const option of options) {
-
-            const { name = '' } = getModNameType(option)
-
-            if (name === mod.name) {
-                option.querySelector('span[data-select]')?.click();
-                break;
-            }
-        }
-
-
-
-        setTimeout(() => {
-            const targetFilters = panelElement.querySelectorAll("div.search-advanced-pane.brown > div:nth-child(1) > div.filter-group-body > div.filter.full-span")
-
-            if(!targetFilters.length){
-               return;
-            }
-
-            const targetFilter = [...targetFilters].find(filter => {
-   
-                const { name = '' } = getModNameType(filter)
- 
-                return  name === mod.name
-            })
-
-   
-            if(!targetFilter) {
-                return 
-            }
-
-            const trigger = targetFilter.querySelector('.filter-title.filter-title-clickable')
-
- 
-            if(!trigger) return;
-
-            trigger.click()
-
-            setTimeout(() => {
-                const targetOptions = targetFilter.querySelectorAll('ul.multiselect__content li');
-
-                for (const option of targetOptions) {
-                    const { type, name } = getModNameType(option)
-      
-                    if(type === mod.type && name === mod.name){
-                        const currentOption =  option.querySelector('span[data-select]')
-
-                        if(currentOption){
-                            currentOption.closest('.filter-body')?.setAttribute('data-filter-id', id)
-                            currentOption.click()
-                        }
-                   
-                        break;
-                    }
-                }
-            })
-
-        })
         
-    }
+        
+        //     const isExist = existFilters.length && [...existFilters].some((filter) => {
+            //         const { type, name } = getModNameType(filter)
+            
+            //         return type === mod.type && name === mod.name
+            //     })
+            
+            //     if(isExist){
+                //         return;
+                //     }
+                
+                //     let options = filter?.querySelectorAll('ul.multiselect__content li');
+                
+                //     if (!options?.length) return;
+                
+                //     for (const option of options) {
+                    
+                //         const { name = '' } = getModNameType(option)
+                
+                //         if (name === mod.name) {
+                    //             option.querySelector('span[data-select]')?.click();
+                    //             break;
+                    //         }
+                    //     }
+                    
+                    
+                    
+                    //     setTimeout(() => {
+                        //         const targetFilters = panelElement.querySelectorAll("div.search-advanced-pane.brown > div:nth-child(1) > div.filter-group-body > div.filter.full-span")
+                        
+                        //         if(!targetFilters.length){
+                            //            return;
+                            //         }
+                            
+                            //         const targetFilter = [...targetFilters].find(filter => {
+                                
+                                //             const { name = '' } = getModNameType(filter)
+                                
+                                //             return  name === mod.name
+                                //         })
+                                
+                                
+                                //         if(!targetFilter) {
+                                    //             return 
+                                    //         }
+                                    
+                                    //         const trigger = targetFilter.querySelector('.filter-title.filter-title-clickable')
+                                    
+                                    
+                                    //         if(!trigger) return;
+                                    
+                                    //         trigger.click()
+                                    
+                                    //         setTimeout(() => {
+                                        //             const targetOptions = targetFilter.querySelectorAll('ul.multiselect__content li');
+                                        
+                                        //             for (const option of targetOptions) {
+                                            //                 const { type, name } = getModNameType(option)
+                                            
+                                            //                 if(type === mod.type && name === mod.name){
+                                                //                     const currentOption =  option.querySelector('span[data-select]')
+                                                
+                                                //                     if(currentOption){
+                                                    //                         currentOption.closest('.filter-body')?.setAttribute('data-filter-id', id)
+                                                    //                         currentOption.click()
+                                                    //                     }
+                                                    
+                                                    //                     break;
+    //                 }
+    //             }
+    //         })
 
+    //     })
+    
+    // }
+    
     const resultset = document.querySelector('.results');
 
-    const getModFromElement = (modEl) => {
-        const spanValue = modEl?.querySelector('span.lc.s');
-        if (!spanValue) return null;
 
-        const type = spanValue.getAttribute('data-field')?.split('.')[1] || 'implicit';
-        const mod = parseModFromText(spanValue.textContent);
-        if (!mod?.name) return null;
+    // Не получилось реализовать изза сжатого списка фильтров 
+    const copyModeToFilter = () => {
+            const getModFromElement = (modEl) => {
+            const spanValue = modEl?.querySelector('span.lc.s');
+            if (!spanValue) return null;
+        
+            const type = spanValue.getAttribute('data-field')?.split('.')[1] || 'implicit';
+            const mod = parseModFromText(spanValue.textContent);
+            if (!mod?.name) return null;
+        
+            return { ...mod, type };
+        };
 
-        return { ...mod, type };
-    };
+        const addModButton = document.createElement('button');
+        addModButton.type = 'button';
+        addModButton.className = 'addModButton';
+        addModButton.textContent = '+';
+    
+        const handleAddModButtonPress = (event) => {
+            const btn = event.target.closest('.addModButton');
+            if (!btn || !resultset?.contains(btn)) return;
+    
+            event.preventDefault();
+            event.stopPropagation();
+            event.stopImmediatePropagation();
+    
+            const mod = getModFromElement(btn.closest('.item-mod'));
+            if (mod) addModifierToFilter(mod);
+        };
+    
+        if (resultset && !isResultsModClickBound) {
+            isResultsModClickBound = true;
+    
+            resultset.addEventListener('pointerdown', handleAddModButtonPress, true);
+    
+            let hoveredModEl = null;
+    
+            resultset.addEventListener('mouseover', (event) => {
+                const modEl = event.target.closest('.item-mod');
+                if (!modEl || modEl === hoveredModEl) return;
+    
+                hoveredModEl = modEl;
+                modEl.appendChild(addModButton);
+            });
+    
+            resultset.addEventListener('mouseout', (event) => {
+                if (!hoveredModEl) return;
+    
+                const fromMod = event.target.closest('.item-mod');
+                if (!fromMod || fromMod !== hoveredModEl) return;
+    
+                const related = event.relatedTarget;
+                if (related && hoveredModEl.contains(related)) return;
+    
+                addModButton.remove();
+                hoveredModEl = null;
+            });
+    
+            resultset.addEventListener('mouseleave', (event) => {
+                if (!resultset.contains(event.relatedTarget)) {
+                    addModButton.remove();
+                    hoveredModEl = null;
+                }
+            })
+    }
+}
 
-    const addModButton = document.createElement('button');
-    addModButton.type = 'button';
-    addModButton.className = 'addModButton';
-    addModButton.textContent = '+';
+    // Не получилось реализовать изза сжатого списка фильтров 
+    // copyModeToFilter()
 
-    const handleAddModButtonPress = (event) => {
-        const btn = event.target.closest('.addModButton');
-        if (!btn || !resultset?.contains(btn)) return;
 
-        event.preventDefault();
-        event.stopPropagation();
-        event.stopImmediatePropagation();
+    const addButtonTimelessCalculator = () => {
 
-        const mod = getModFromElement(btn.closest('.item-mod'));
-        if (mod) addModifierToFilter(mod);
-    };
+        const TIMELESS_JEWEL_NAME_MAP = {
+            [languageBook[locale].gloriousVanity]: 1,
+            [languageBook[locale].lethalPride]: 2,
+            [languageBook[locale].brutalRestraint]: 3,
+            [languageBook[locale].militantFaint]: 4, 
+            [languageBook[locale].elegantHubris]: 5,
+            [languageBook[locale].heroicTragedy]: 6,
+        }
 
-    if (resultset && !isResultsModClickBound) {
-        isResultsModClickBound = true;
+        const TIMELESS_JEWEL_KEYS = { 
+            [languageBook[locale].gloriousVanity]: languageBook[locale].gloriousVanityKey,
+            [languageBook[locale].lethalPride]: languageBook[locale].lethalPrideKey,
+            [languageBook[locale].brutalRestraint]: languageBook[locale].brutalRestraintKey,
+            [languageBook[locale].militantFaint]: languageBook[locale].militantFaintKey,
+            [languageBook[locale].elegantHubris]: languageBook[locale].elegantHubrisKey,
+            [languageBook[locale].heroicTragedy]: languageBook[locale].heroicTragedyKey,
+        }
 
-        resultset.addEventListener('pointerdown', handleAddModButtonPress, true);
 
-        let hoveredModEl = null;
+
+        const getTimelessJewelName = (elementName) => {
+            const targetName = elementName.textContent.trim().toLowerCase();
+            const timelessName = targetName.split(languageBook[locale].timelessJewel)[0];
+            const jewelNames = Object.keys(TIMELESS_JEWEL_NAME_MAP);
+
+            if(jewelNames.includes(timelessName)){
+                return timelessName
+            }
+
+            return;
+        }
+
+        const calculatorButton = document.createElement('button');
+        calculatorButton.type = 'button';
+        calculatorButton.className = 'calculatorButton';
+        calculatorButton.innerHTML = svgCalcIcon;
+
+        let hoveredElement = null;
+        const timelessJewel = {}
+
+        const openTimelessCalculator = (event) => {
+    
+            if(event.target !== calculatorButton && !calculatorButton.contains(event.target)) return;
+
+            event.preventDefault();
+            event.stopPropagation();
+            event.stopImmediatePropagation();
+
+            const targetRow = event.target.closest('.row[data-id]')
+            if(targetRow){
+                const elementName = targetRow.querySelector('.item-popup__header')
+                const jewelName = getTimelessJewelName(elementName);
+
+                const timelessJewelId = TIMELESS_JEWEL_NAME_MAP[jewelName];
+                const elementMod = targetRow.querySelector('.item-mod.item-mod--explicit span[data-field] span').textContent.trim();
+                
+                const timelessKey = TIMELESS_JEWEL_KEYS[jewelName];
+
+                if(!timelessKey) return;
+                const [jewelInfo, conquerorInfo] = elementMod.split(timelessKey)
+
+                const jewelInfoSplit = jewelInfo.trim().split(' ')
+
+                const jewelSeed = jewelInfoSplit[jewelInfoSplit.length - 1]
+
+                if(!jewelSeed || !conquerorInfo) return;
+
+                console.log(conquerorInfo.trim().toLowerCase())
+                const conquerorName = TIMELESS_JEWEL_CONQUEROR_NAMES[locale][conquerorInfo.trim().toLowerCase()];
+                console.log(conquerorName);
+                if(!conquerorName) return;
+
+                window.open(`https://vilsol.github.io/timeless-jewels/tree?jewel=${timelessJewelId}&conqueror=${conquerorName}&seed=${jewelSeed.trim()}&mode=seed`)
+            }               
+        }
+        
+        resultset.addEventListener('pointerdown', openTimelessCalculator, true);
 
         resultset.addEventListener('mouseover', (event) => {
-            const modEl = event.target.closest('.item-mod');
-            if (!modEl || modEl === hoveredModEl) return;
+            const element = event.target.closest('.row[data-id]');
 
-            hoveredModEl = modEl;
-            modEl.appendChild(addModButton);
+            if (!element || element === hoveredElement) return;
+
+            const elementHeader = element.querySelector('.item-popup__header');
+            if(!elementHeader) return;
+
+            const elementName = getTimelessJewelName(elementHeader);
+
+            if(!elementName){
+                return;
+            }
+
+            hoveredElement = element;
+
+            const iconsDiv = element.querySelector('.left');
+
+            if(iconsDiv){
+                calculatorButton.style.left = iconsDiv.clientWidth - 38 + 'px';
+                iconsDiv.appendChild(calculatorButton);
+            }
         });
 
         resultset.addEventListener('mouseout', (event) => {
-            if (!hoveredModEl) return;
+            if (!hoveredElement) return;
 
-            const fromMod = event.target.closest('.item-mod');
-            if (!fromMod || fromMod !== hoveredModEl) return;
+            const element = event.target.closest('.row[data-id]');
+            if (!element || element !== hoveredElement) return;
 
             const related = event.relatedTarget;
-            if (related && hoveredModEl.contains(related)) return;
+            if (related && hoveredElement.contains(related)) return;
 
-            addModButton.remove();
-            hoveredModEl = null;
+            calculatorButton.remove();
+            hoveredElement = null;
         });
 
         resultset.addEventListener('mouseleave', (event) => {
             if (!resultset.contains(event.relatedTarget)) {
-                addModButton.remove();
-                hoveredModEl = null;
+                calculatorButton.remove();
+                hoveredElement = null;
             }
-        });
+        })
     }
+
+        addButtonTimelessCalculator()
 }
 
     const initTrade = (panelElement) => {
-        // extendSearchPanel(panelElement)
+        extendSearchPanel(panelElement)
         addControls(panelElement)
         customizingRightPanelFilters(panelElement)
         customizingLeftPanelFilters(panelElement)
@@ -692,4 +820,4 @@ const extendSearchPanel = (panelElement) => {
     (async () => {
         const panelElement = await waitForElement('.search-panel', { intervalMs: 300, timeoutMs: 10_000 });
         if (panelElement) initTrade(panelElement);
-    })();   
+    })();
