@@ -299,9 +299,6 @@ const addControls = (panel,) => {
      * CONTROLS
      */
     const controls = panel.querySelector('.controls');
-    const center = controls.querySelector('.controls-center');
-    const submitButton = controls.querySelector('.search-btn');
-    const input = panel.querySelector('input.multiselect__input');
 
     //кнопка сохранения на панели
     const saveButton = document.createElement('button');
@@ -334,7 +331,8 @@ const addControls = (panel,) => {
 
 // МОДАЛКА ФИЛЬТРОВ
 const customizingRightPanelFilters = (panelElement) => {
-    
+    const controls = panelElement.querySelector('.controls');
+    const submitButton = controls.querySelector('.search-btn');
     // ПРАВАЯ СТОРОНА ФИЛЬТРОВ
     const advancedPanelRight = panelElement.querySelector('.search-panel .search-advanced-pane.brown');
 
@@ -343,6 +341,7 @@ const customizingRightPanelFilters = (panelElement) => {
     advancedSubmitButton.innerHTML = languageBook[locale].search;
 
     advancedSubmitButton.addEventListener('click', () => {
+        console.log(123)
         submitButton.click();
     });
 
