@@ -344,7 +344,7 @@ margin-left: 8px;
     background: rgba(29, 139, 53, 1);
 }
 
-#trade .buyoutFilter .filter-body {
+#trade .buyoutFilter .filter-body.filter-body {
     width: 100%;
     display: flex;
     justify-content: space-between;
@@ -353,10 +353,10 @@ margin-left: 8px;
     width: 64px;
 }
 
-#trade .buyoutFilter .filter-title{ 
+/* #trade .buyoutFilter .filter-title{ 
     width: 240px !important;
     max-width: 25%;
-} 
+}  */
 #trade .buyoutFilter .multiselect.filter-select{
     max-width: 300px;
 }

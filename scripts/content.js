@@ -349,12 +349,14 @@ const customizingRightPanelFilters = (panelElement) => {
     const filterPaddedContainer = document.createElement('div');
     filterPaddedContainer.className = 'filterPaddedOptionList';
     const subOptionsSelect = advancedPanelRight.querySelector('.filter-body .multiselect.filter-select.filter-group-select');
-
-    subOptionsSelect.parentElement.style.display = 'none';
+    // subOptionsSelect.parentElement.style.display = 'none';
     
-
+    console.log(subOptionsSelect)
+// тут они короч сломали и список ток после клика пояявляется
     const subOptionsSelectContent = subOptionsSelect.querySelector('.multiselect__content-wrapper .multiselect__content');
-
+if(!subOptionsSelectContent) {
+    return;
+}
 
     const subOptionsLiTexts = Array
         .from(subOptionsSelectContent.querySelectorAll('li.multiselect__element'))
